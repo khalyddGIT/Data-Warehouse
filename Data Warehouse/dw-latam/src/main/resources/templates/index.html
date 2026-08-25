@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anuario LatAm · Data Warehouse 2000–2024</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23131C33'/%3E%3Crect x='5' y='12' width='4' height='7' fill='%23FCFBF8'/%3E%3Crect x='10' y='8' width='4' height='11' fill='%23E9A820'/%3E%3Crect x='15' y='4' width='4' height='15' fill='%23D7263D'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/tw.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+
+<!--/* Hero tipografico */-->
+<header class="border-b border-[rgba(19,28,51,0.14)]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-14 md:pt-24 md:pb-20">
+        <p class="eyebrow">Anuario estadístico · Banco Mundial · API oficial</p>
+        <h1 class="mt-5 font-display font-black uppercase leading-[0.95] tracking-tight text-4xl sm:text-6xl md:text-7xl"
+            style="font-stretch:118%">
+            América Latina,<br/>
+            medida <span class="text-rojo">año</span><br class="hidden sm:block"/>
+            por <span class="text-rojo">año</span>.
+        </h1>
+        <p class="mt-6 max-w-xl text-hueso leading-relaxed">
+            Doce países y seis indicadores oficiales del período 2000–2024 cargados en un almacén
+            de datos con modelo estrella. Elige un país, un indicador y un período;
+            la mesa de consulta devuelve la tabla y el gráfico al instante.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="#consulta"
+               class="btn-impreso inline-flex items-center gap-2 bg-tinta text-papel font-mono text-xs uppercase tracking-[0.14em] px-6 py-3 hover:bg-rojo transition-colors">
+                Abrir la mesa de consulta
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+            </a>
+            <a th:href="@{/consulta?pais=TODOS&indicador=NY.GDP.PCAP.CD&desde=2000&hasta=2024}"
+               class="font-mono text-xs uppercase tracking-[0.12em] text-tinta hover:text-rojo border-b-2 border-tinta/25 hover:border-rojo pb-0.5 transition">
+                Ver PIB per cápita regional →
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-12 space-y-14">
+
+    <!--/* LA CINTA DE ANIOS: dato real como identidad */-->
+    <section th:if="${not #lists.isEmpty(cinta)}" aria-label="PIB per cápita promedio regional por año">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+            <p class="eyebrow">La región en veinticinco barras</p>
+            <p class="font-mono text-[11px] text-hueso tabular">altura = PIB per cápita promedio de los 12 países · US$ corrientes</p>
+        </div>
+
+        <div class="panel-fuerte px-4 sm:px-6 pt-5 pb-4">
+            <div class="cinta" role="img" aria-label="Gráfico de barras del PIB per cápita promedio regional, 2000 a 2024">
+                <div th:each="b, iter : ${cinta}"
+                     class="barra"
+                     th:classappend="${b.anio == 2024} ? 'barra-actual'"
+                     th:style="|--i:${iter.index};height:${b.alturaPct}%|"
+                     tabindex="0"
+                     th:attr="aria-label=${b.anio} + ': US$ ' + ${b.valor} + ' promedio regional'"
+                     th:title="${b.anio} + ' · US$ ' + ${b.valor}"></div>
+            </div>
+            <div class="eje-anios" aria-hidden="true">
+                <span class="etiqueta-anio" th:each="b : ${cinta}" th:text="${b.anio}">2000</span>
+            </div>
+            <div class="mt-4 pt-3 border-t border-[rgba(19,28,51,0.14)] flex flex-wrap items-center justify-between gap-x-6 gap-y-1 font-mono text-[10px] tracking-wide text-hueso">
+                <span>La barra roja marca 2024, el último año del anuario.</span>
+                <span class="tabular">12 países · 6 indicadores · <span class="text-tinta font-semibold" th:text="${#numbers.formatInteger(totalHechos, 1, 'COMMA')}">1747</span> registros en el almacén</span>
+            </div>
+        </div>
+    </section>
+
+    <!--/* Accesos rapidos por indicador */-->
+    <section aria-label="Consultas directas por indicador">
+        <p class="eyebrow sol mb-4">Consultas directas</p>
+        <ul class="flex flex-wrap gap-2.5">
+            <li th:each="i : ${indicadores}">
+                <a th:href="@{/consulta(pais='TODOS', indicador=${i.codigo}, desde=2000, hasta=2024)}"
+                   class="group inline-flex items-center gap-2 border border-tinta/40 px-3.5 py-2 font-mono text-xs text-tinta hover:bg-tinta hover:text-papel transition-colors">
+                    <span th:title="${i.categoria == 'Economia'} ? 'Indicador económico' : 'Indicador social'"
+                          class="w-2 h-2 shrink-0"
+                          th:style="${i.categoria == 'Economia'} ? 'background:#E9A820' : 'background:#0F766E'"></span>
+                    <span th:text="${i.nombre}">Indicador</span>
+                    <span class="text-hueso group-hover:text-papel/70 transition" th:text="'(' + ${i.unidad} + ')'">(unidad)</span>
+                </a>
+            </li>
+        </ul>
+        <p class="mt-3 font-mono text-[10px] tracking-wide text-hueso">
+            <span class="inline-block w-2 h-2 align-middle mr-1" style="background:#E9A820"></span>economía
+            <span class="inline-block w-2 h-2 align-middle mx-1 ml-3" style="background:#0F766E"></span>social
+            — cada acceso consulta todos los países sobre el período completo.
+        </p>
+    </section>
+
+    <!--/* Mesa de consulta */-->
+    <section id="consulta" class="scroll-mt-20 panel p-6 sm:p-7">
+        <h2 class="font-display font-extrabold text-xl tracking-tight mb-1" style="font-stretch:112%">Mesa de consulta</h2>
+        <p class="text-sm text-hueso mb-5">País + indicador + período. La consulta se ejecuta en vivo contra el almacén.</p>
+        <div th:replace="~{fragmentos :: formulario}"></div>
+        <div th:replace="~{fragmentos :: scriptsFormulario}"></div>
+    </section>
+
+    <!--/* Metodologia: secuencia real ETL (numeracion justificada) */-->
+    <section id="metodologia" class="scroll-mt-20">
+        <p class="eyebrow mb-4">Cómo se construyó este anuario</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-8">
+
+            <article class="md:border-r md:border-dashed md:border-tinta/25 md:pr-10">
+                <p class="num-hueco text-7xl">01</p>
+                <h3 class="mt-4 font-display font-bold text-lg tracking-tight" style="font-stretch:110%">Extraer
+                    <span class="ml-1 font-mono text-[10px] uppercase tracking-[0.18em] text-hueso align-middle">extract</span></h3>
+                <p class="mt-2 text-sm text-hueso leading-relaxed">
+                    Una llamada HTTP por indicador descarga las series de los 12 países desde la API v2
+                    del Banco Mundial. Cada respuesta JSON cruda se conserva intacta en <code class="font-mono text-xs">data/raw/</code>
+                    como respaldo verificable de la fuente.
+                </p>
+            </article>
+
+            <article class="md:border-r md:border-dashed md:border-tinta/25 md:pr-10">
+                <p class="num-hueco text-7xl">02</p>
+                <h3 class="mt-4 font-display font-bold text-lg tracking-tight" style="font-stretch:110%">Transformar
+                    <span class="ml-1 font-mono text-[10px] uppercase tracking-[0.18em] text-hueso align-middle">transform</span></h3>
+                <p class="mt-2 text-sm text-hueso leading-relaxed">
+                    Reglas de calidad en Java: deduplicación por país-año-indicador, exclusión documentada de valores nulos,
+                    conversión de tipos y estandarización de nombres al español. El resultado limpio se publica en <code class="font-mono text-xs">data/processed/</code>.
+                </p>
+            </article>
+
+            <article>
+                <p class="num-hueco text-7xl">03</p>
+                <h3 class="mt-4 font-display font-bold text-lg tracking-tight" style="font-stretch:110%">Cargar
+                    <span class="ml-1 font-mono text-[10px] uppercase tracking-[0.18em] text-hueso align-middle">load</span></h3>
+                <p class="mt-2 text-sm text-hueso leading-relaxed">
+                    Inserción batch transaccional en PostgreSQL: tres dimensiones y una tabla de hechos con grano
+                    país × año × indicador, clave primaria compuesta que bloquea duplicados.
+                </p>
+            </article>
+        </div>
+
+        <p class="mt-8 font-mono text-[10px] tracking-[0.08em] text-hueso">
+            Java 21 · HttpClient + Jackson · Apache Commons CSV · Spring Boot 3 · JdbcTemplate batch · PostgreSQL 16 · modelo estrella
+        </p>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+
+</body>
+</html>

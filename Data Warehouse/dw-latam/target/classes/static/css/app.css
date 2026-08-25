@@ -1,0 +1,246 @@
+/* ============================================================
+   Anuario Estadistico · identidad visual del DW America Latina
+   Papel #FCFBF8 · Tinta #131C33 · Rojo cartel #D7263D
+   Sol #E9A820 · Hueso #5B6478
+   ============================================================ */
+
+:root {
+    --papel: #FCFBF8;
+    --tinta: #131C33;
+    --rojo: #D7263D;
+    --sol: #E9A820;
+    --hueso: #5B6478;
+    --regla: rgba(19, 28, 51, 0.35);
+    --hairline: rgba(19, 28, 51, 0.14);
+}
+
+::selection {
+    background: rgba(233, 168, 32, 0.45);
+}
+
+:focus-visible {
+    outline: 2px solid var(--rojo);
+    outline-offset: 2px;
+}
+
+/* --- Tipografia base -------------------------------------- */
+body {
+    background: var(--papel);
+    color: var(--tinta);
+}
+
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Componentes de imprenta ------------------------------- */
+.panel {
+    background: #fff;
+    border: 1px solid var(--regla);
+}
+
+.panel-fuerte {
+    background: #fff;
+    border: 1.5px solid var(--tinta);
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--hueso);
+}
+
+.eyebrow::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--rojo);
+    flex: none;
+}
+
+.eyebrow.sol::before {
+    background: var(--sol);
+}
+
+.btn-impreso {
+    box-shadow: 4px 4px 0 rgba(19, 28, 51, 0.22);
+    transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.btn-impreso:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 rgba(19, 28, 51, 0.26);
+}
+
+.btn-impreso:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 rgba(19, 28, 51, 0.25);
+}
+
+.num-hueco {
+    font-family: "Archivo", sans-serif;
+    font-stretch: 125%;
+    font-weight: 900;
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--tinta);
+}
+
+/* --- Campos ------------------------------------------------ */
+.campo {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    border: 1px solid var(--regla);
+    border-radius: 0;
+    background-color: #fff;
+    padding: 0.6rem 2rem 0.6rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--tinta);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23131C33' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.campo:hover {
+    border-color: var(--tinta);
+}
+
+.campo:focus {
+    outline: none;
+    border-color: var(--rojo);
+    box-shadow: 3px 3px 0 rgba(215, 38, 61, 0.18);
+}
+
+.buscador {
+    border: 0;
+    border-bottom: 1.5px solid var(--regla);
+    border-radius: 0;
+    background: transparent;
+    padding: 0.35rem 0.25rem;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 0.8rem;
+    transition: border-color 120ms ease;
+}
+
+.buscador:focus {
+    outline: none;
+    border-bottom-color: var(--rojo);
+}
+
+/* --- La cinta de anios (firma) ------------------------------ */
+.cinta {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 13rem;
+    border-bottom: 2px solid var(--tinta);
+}
+
+.barra {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    position: relative;
+    background: var(--tinta);
+    opacity: 0.88;
+    transform-origin: bottom;
+    animation: crecer 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 22ms);
+    cursor: crosshair;
+    transition: opacity 120ms ease, background-color 120ms ease;
+}
+
+.barra:hover,
+.barra:focus-visible {
+    background: var(--rojo);
+    opacity: 1;
+}
+
+.barra-actual {
+    background: var(--rojo);
+    animation-name: crecer-tarde;
+}
+
+@keyframes crecer {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes crecer-tarde {
+    0% { transform: scaleY(0); }
+    60% { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+.eje-anios {
+    display: flex;
+    gap: 3px;
+    margin-top: 0.35rem;
+}
+
+.etiqueta-anio {
+    flex: 1 1 0;
+    min-width: 0;
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    color: rgba(91, 100, 120, 0.85);
+    user-select: none;
+}
+
+@media (max-width: 640px) {
+    .eje-anios .etiqueta-anio:nth-child(even) {
+        visibility: hidden;
+    }
+    .cinta {
+        height: 9rem;
+    }
+}
+
+/* --- Tabla ledger ------------------------------------------ */
+.ledger thead th {
+    border-bottom: 2px solid var(--tinta);
+}
+
+.ledger tbody td {
+    border-bottom: 1px solid var(--hairline);
+}
+
+.ledger tbody tr:hover {
+    background: #F4F1EA;
+}
+
+.scroll-ledger {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(19, 28, 51, 0.3) transparent;
+}
+
+.scroll-ledger::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.scroll-ledger::-webkit-scrollbar-thumb {
+    background: rgba(19, 28, 51, 0.28);
+}
+
+/* --- Movimiento responsable -------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .barra,
+    .barra-actual {
+        animation: none;
+    }
+    .btn-impreso,
+    .campo,
+    .barra {
+        transition: none;
+    }
+}

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anuario LatAm · Data Warehouse</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23131C33'/%3E%3Crect x='5' y='12' width='4' height='7' fill='%23FCFBF8'/%3E%3Crect x='10' y='8' width='4' height='11' fill='%23E9A820'/%3E%3Crect x='15' y='4' width='4' height='15' fill='%23D7263D'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+<!--/* Navegacion */-->
+<nav th:fragment="navbar" class="sticky top-0 z-40 bg-papel/95 backdrop-blur border-b-2 border-tinta">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <a th:href="@{/}" class="flex items-center gap-2.5 group">
+            <span class="grid place-items-center w-8 h-8 bg-tinta group-hover:bg-rojo transition-colors">
+                <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" aria-hidden="true">
+                    <rect x="4" y="12" width="4" height="8" fill="#FCFBF8"/>
+                    <rect x="10" y="7" width="4" height="13" fill="#E9A820"/>
+                    <rect x="16" y="3" width="4" height="17" fill="#D7263D"/>
+                </svg>
+            </span>
+            <span class="font-display font-extrabold tracking-tight text-lg leading-none">Anuario&nbsp;LatAm
+                <span class="block font-mono text-[9px] tracking-[0.22em] text-hueso font-medium">DATA WAREHOUSE · 2000–2024</span>
+            </span>
+        </a>
+        <div class="flex items-center gap-5">
+            <a th:href="@{/#metodologia}" class="hidden sm:block font-mono text-[11px] uppercase tracking-[0.14em] text-hueso hover:text-tinta transition">Metodología</a>
+            <a th:href="@{/consulta?pais=TODOS&indicador=NY.GDP.PCAP.CD&desde=2000&hasta=2024}"
+               class="btn-impreso inline-flex items-center px-4 py-1.5 bg-tinta text-papel font-mono text-[11px] uppercase tracking-[0.14em] hover:bg-rojo transition-colors">
+                Mesa de consulta
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!--/* Pie de pagina */-->
+<footer th:fragment="footer" class="border-t-2 border-tinta mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-mono text-[11px] text-hueso">
+        <span>Proyecto académico · ETL Java 21 + PostgreSQL 16 + Spring Boot / Thymeleaf / Chart.js</span>
+        <span>Fuente:
+            <a href="https://api.worldbank.org/v2" target="_blank" rel="noopener"
+               class="text-tinta underline decoration-rojo decoration-2 underline-offset-2 hover:text-rojo transition">api.worldbank.org</a>
+        </span>
+    </div>
+</footer>
+
+<!--/* Formulario: pais + indicador + periodo */-->
+<form th:fragment="formulario" th:action="@{/consulta}" method="get"
+      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-0 gap-y-4 lg:divide-x lg:divide-[rgba(19,28,51,0.14)]">
+
+    <div class="lg:pr-4 lg:col-span-3">
+        <label for="pais" class="eyebrow mb-1.5">País</label>
+        <select id="pais" name="pais" class="campo">
+            <option value="TODOS" th:selected="${selPais == 'TODOS'}">Todos los países</option>
+            <option th:each="p : ${paises}" th:value="${p.codigoIso3}" th:text="${p.nombre}"
+                    th:selected="${p.codigoIso3 == selPais}"></option>
+        </select>
+    </div>
+
+    <div class="lg:px-4 lg:col-span-3">
+        <label for="indicador" class="eyebrow sol mb-1.5">Indicador</label>
+        <select id="indicador" name="indicador" class="campo">
+            <option th:each="i : ${indicadores}" th:value="${i.codigo}"
+                    th:text="${i.nombre + ' (' + i.unidad + ') · ' + (i.categoria == 'Economia' ? 'Economía' : 'Social')}"
+                    th:selected="${i.codigo == selIndicador}"></option>
+        </select>
+    </div>
+
+    <div class="sm:col-span-1 lg:px-4 lg:col-span-2">
+        <label for="desde" class="eyebrow mb-1.5">Desde</label>
+        <select id="desde" name="desde" class="campo">
+            <option th:each="a : ${anios}" th:value="${a}" th:text="${a}" th:selected="${a == selDesde}"></option>
+        </select>
+    </div>
+
+    <div class="sm:col-span-1 lg:px-4 lg:col-span-2">
+        <label for="hasta" class="eyebrow mb-1.5">Hasta</label>
+        <select id="hasta" name="hasta" class="campo">
+            <option th:each="a : ${anios}" th:value="${a}" th:text="${a}" th:selected="${a == selHasta}"></option>
+        </select>
+    </div>
+
+    <div class="flex items-end sm:col-span-2 lg:pl-4 lg:col-span-2">
+        <button type="submit"
+                class="btn-impreso w-full inline-flex items-center justify-center gap-1.5 bg-tinta text-papel font-mono text-xs uppercase tracking-[0.12em] py-2.5 px-3 hover:bg-rojo transition-colors">
+            Consultar
+        </button>
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
+        <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-hueso">Período:</span>
+        <button type="button" class="preset font-mono text-[11px] text-tinta hover:text-rojo border-b border-transparent hover:border-rojo transition" data-desde="2020" data-hasta="2024">últimos 5 años</button>
+        <button type="button" class="preset font-mono text-[11px] text-tinta hover:text-rojo border-b border-transparent hover:border-rojo transition" data-desde="2015" data-hasta="2024">últimos 10 años</button>
+        <button type="button" class="preset font-mono text-[11px] text-tinta hover:text-rojo border-b border-transparent hover:border-rojo transition" data-desde="2000" data-hasta="2009">década 2000</button>
+        <button type="button" class="preset font-mono text-[11px] text-tinta hover:text-rojo border-b border-transparent hover:border-rojo transition" data-desde="2010" data-hasta="2019">década 2010</button>
+        <button type="button" class="preset font-mono text-[11px] text-tinta hover:text-rojo border-b border-transparent hover:border-rojo transition" data-desde="2000" data-hasta="2024">todo el período</button>
+    </div>
+</form>
+
+<th:block th:fragment="scriptsFormulario">
+    <script>
+        document.querySelectorAll('.preset').forEach(b => b.addEventListener('click', () => {
+            const d = document.getElementById('desde'), h = document.getElementById('hasta');
+            if (d) d.value = b.dataset.desde;
+            if (h) h.value = b.dataset.hasta;
+        }));
+    </script>
+</th:block>
+
+</body>
+</html>

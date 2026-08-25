@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: dw-latam
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dw_latam
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:root}   # sobrescribible por variable de entorno
+  jpa:
+    hibernate:
+      ddl-auto: none   # el esquema se crea con sql/02_ddl.sql, no por Hibernate
+    open-in-view: false
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+
+# ---- Configuracion del proceso ETL -------------------------------
+# etl.enabled=true activa la carga al arrancar la aplicacion:
+#   java -jar dw-latam.jar --etl.enabled=true
+etl:
+  enabled: false
+  base-dir: ../data          # data/raw y data/processed relativos a dw-latam/
+  anio-desde: 2000
+  anio-hasta: 2024
+
+logging:
+  level:
+    com.dw.latam: INFO

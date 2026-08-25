@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesa de consulta · Anuario LatAm</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23131C33'/%3E%3Crect x='5' y='12' width='4' height='7' fill='%23FCFBF8'/%3E%3Crect x='10' y='8' width='4' height='11' fill='%23E9A820'/%3E%3Crect x='15' y='4' width='4' height='15' fill='%23D7263D'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="/js/chart.umd.min.js"></script>
+    <link rel="stylesheet" th:href="@{/css/tw.css}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+<nav th:replace="~{fragmentos :: navbar}"></nav>
+
+<main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+
+    <!--/* Ruta de navegacion + seleccion vigente */-->
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.14em]">
+        <a th:href="@{/}" class="inline-flex items-center gap-1 text-hueso hover:text-rojo transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+            Inicio
+        </a>
+        <th:block th:if="${resultado != null and not #lists.isEmpty(resultado.series)}">
+            <span class="text-tinta border border-tinta/40 bg-white px-3 py-1 normal-case tracking-normal">
+                <span class="uppercase tracking-[0.14em] text-hueso">Consulta ·</span>
+                <span th:text="${resultado.nombreIndicador}">Indicador</span>
+                <span class="text-hueso">·</span>
+                <span th:text="|${resultado.desde}–${resultado.hasta}|">2000–2024</span>
+            </span>
+        </th:block>
+    </div>
+
+    <!--/* Panel de filtros */-->
+    <section aria-label="Filtros de consulta" class="panel-fuerte p-5 sm:p-6">
+        <div th:replace="~{fragmentos :: formulario}"></div>
+        <div th:replace="~{fragmentos :: scriptsFormulario}"></div>
+    </section>
+
+    <!--/* Sin resultados */-->
+    <div th:if="${resultado == null or #lists.isEmpty(resultado.series)}"
+         class="border border-dashed border-tinta/40 p-12 text-center">
+        <p class="font-display font-bold text-lg" style="font-stretch:112%">Sin resultados para esta selección</p>
+        <p class="mt-2 text-sm text-hueso max-w-md mx-auto leading-relaxed">
+            Prueba con otro indicador o amplía el período.
+            Si el almacén está vacío, ejecuta primero la carga:
+            <code class="font-mono text-xs bg-papel border border-tinta/25 px-1.5 py-0.5">--etl.enabled=true</code>
+        </p>
+        <a th:href="@{/" class="mt-5 inline-block btn-impreso bg-tinta text-papel font-mono text-xs uppercase tracking-[0.12em] px-5 py-2 hover:bg-rojo transition-colors">Volver al inicio</a>
+    </div>
+
+    <th:block th:if="${resultado != null and not #lists.isEmpty(resultado.series)}">
+
+        <!--/* Lector de instrumento: KPIs reglados */-->
+        <section aria-label="Resumen de la consulta"
+                 class="panel-fuerte grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-[rgba(19,28,51,0.18)] overflow-hidden">
+            <div th:each="k : ${resultado.kpis}" class="p-4 sm:p-5 min-w-0">
+                <p class="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-hueso truncate">
+                    <span class="w-2 h-2 shrink-0" th:style="'background:' + ${k.color}" aria-hidden="true"></span>
+                    <span th:text="${k.etiqueta}">KPI</span>
+                </p>
+                <p class="mt-1.5 font-display font-extrabold text-2xl tabular truncate" style="font-stretch:112%"
+                   th:text="${k.valor}">—</p>
+                <p class="mt-0.5 font-mono text-[10px] text-hueso truncate" th:text="${k.detalle}">detalle</p>
+            </div>
+        </section>
+
+        <!--/* Grafico */-->
+        <section class="panel p-5 sm:p-6" aria-label="Gráfico de evolución">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h2 class="font-display font-extrabold text-lg tracking-tight" style="font-stretch:112%">
+                    Evolución
+                    <span class="text-hueso font-medium text-sm" th:text="'· ' + ${resultado.nombreIndicador}">· indicador</span>
+                </h2>
+                <span class="font-mono text-[11px] border border-tinta/30 px-2 py-0.5 text-tinta tabular"
+                      th:text="${resultado.unidad}">unidad</span>
+            </div>
+            <div class="relative h-80 md:h-[380px]">
+                <canvas id="grafico"></canvas>
+            </div>
+        </section>
+
+        <!--/* Tabla ledger */-->
+        <section class="panel p-5 sm:p-6" aria-label="Tabla de datos">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h2 class="font-display font-extrabold text-lg tracking-tight" style="font-stretch:112%">Detalle</h2>
+                <div class="flex items-center gap-4">
+                    <label class="relative inline-flex items-center">
+                        <input id="filtroTabla" type="search" placeholder="filtrar por país o año…"
+                               aria-label="Filtrar filas de la tabla por país o año"
+                               class="buscador w-44 sm:w-56"/>
+                    </label>
+                    <span class="font-mono text-[11px] text-hueso tabular"
+                          th:text="${#lists.size(resultado.filas)} + ' filas'">0 filas</span>
+                </div>
+            </div>
+
+            <div class="overflow-auto scroll-ledger max-h-[26rem] border border-tinta/20">
+                <table id="tablaDatos" class="ledger min-w-full text-sm">
+                    <thead class="bg-papel sticky top-0 z-10">
+                    <tr>
+                        <th class="px-4 py-2.5 text-left font-mono text-[10px] uppercase tracking-[0.16em] text-hueso font-medium">País</th>
+                        <th class="px-4 py-2.5 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-hueso font-medium">Año</th>
+                        <th class="px-4 py-2.5 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-hueso font-medium">
+                            Valor <span class="normal-case tracking-normal" th:text="'(' + ${resultado.unidad} + ')'"></span>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="f : ${resultado.filas}">
+                        <td class="px-4 py-2 whitespace-nowrap">
+                            <span class="inline-flex items-center gap-2">
+                                <span class="w-2 h-2 shrink-0" th:style="'background:' + ${f.color}" aria-hidden="true"></span>
+                                <span th:text="${f.pais}">País</span>
+                            </span>
+                        </td>
+                        <td class="px-4 py-2 text-right font-mono tabular text-hueso" th:text="${f.anio}"></td>
+                        <td class="px-4 py-2 text-right font-mono font-semibold tabular" th:text="${f.valor}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </th:block>
+
+</main>
+
+<footer th:replace="~{fragmentos :: footer}"></footer>
+
+<script th:inline="javascript" th:if="${chartConfig != null}">
+    document.addEventListener('DOMContentLoaded', () => {
+        const cfg = /*[[${chartConfig}]]*/ {};
+        const unidad = /*[[${resultado?.unidad ?: ''}]]*/ '';
+        const formato = new Intl.NumberFormat('es', {maximumFractionDigits: 2});
+
+        Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+        Chart.defaults.font.size = 10;
+        Chart.defaults.color = '#5B6478';
+
+        cfg.options = cfg.options || {};
+        cfg.options.plugins = cfg.options.plugins || {};
+        cfg.options.plugins.tooltip = {
+            backgroundColor: '#131C33',
+            titleFont: {family: "'IBM Plex Mono', monospace", size: 11},
+            bodyFont: {family: "'IBM Plex Mono', monospace", size: 11},
+            padding: 10,
+            cornerRadius: 0,
+            displayColors: true,
+            usePointStyle: true,
+            boxWidth: 8,
+            boxHeight: 8,
+            callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formato.format(ctx.parsed.y)} ${unidad}`
+            }
+        };
+
+        if (cfg.data.datasets.length === 1) {
+            const ds = cfg.data.datasets[0];
+            ds.fill = 'start';
+            ds.backgroundColor = (ctx) => {
+                const {ctx: c, chartArea} = ctx.chart;
+                if (!chartArea) return ds.borderColor;
+                const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                g.addColorStop(0, ds.borderColor + '38');
+                g.addColorStop(1, ds.borderColor + '06');
+                return g;
+            };
+        }
+
+        new Chart(document.getElementById('grafico'), cfg);
+
+        const filtro = document.getElementById('filtroTabla');
+        if (filtro) {
+            filtro.addEventListener('input', () => {
+                const q = filtro.value.toLowerCase().trim();
+                document.querySelectorAll('#tablaDatos tbody tr').forEach(tr => {
+                    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+                });
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

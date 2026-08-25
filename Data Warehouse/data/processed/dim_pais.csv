@@ -1,0 +1,14 @@
+
+id_pais,codigo_iso3,nombre,subregion
+1,ARG,Argentina,Sudamérica
+2,BOL,Bolivia,Sudamérica
+3,BRA,Brasil,Sudamérica
+4,CHL,Chile,Sudamérica
+5,COL,Colombia,Sudamérica
+6,CRI,Costa Rica,Centroamérica
+7,DOM,República Dominicana,Caribe
+8,ECU,Ecuador,Sudamérica
+9,MEX,México,Norteamérica
+10,PER,Perú,Sudamérica
+11,PRY,Paraguay,Sudamérica
+12,URY,Uruguay,Sudamérica

@@ -1,0 +1,8 @@
+
+id_indicador,codigo,nombre,unidad,categoria
+1,NY.GDP.PCAP.CD,PIB per cápita (US$ corrientes),US$,Economia
+2,NY.GDP.MKTP.KD.ZG,Crecimiento del PIB (% anual),%,Economia
+3,FP.CPI.TOTL.ZG,Inflación (% anual),%,Economia
+4,SL.UEM.TOTL.ZS,Desempleo total (% fuerza laboral),%,Social
+5,SP.DYN.LE00.IN,Esperanza de vida al nacer,años,Social
+6,SI.POV.GINI,Índice de Gini,índice (0-100),Social
